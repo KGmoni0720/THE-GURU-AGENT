@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>GURU — Guru Industries</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Crimson+Pro:ital,wght@0,300;0,400;0,500;1,300;1,400&display=swap" rel="stylesheet"/>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --gold:       #c9a227;
+  --gold-bright:#f0c84a;
+  --gold-dim:   rgba(201,162,39,0.18);
+  --gold-border:rgba(201,162,39,0.28);
+  --amber:      #e07b00;
+  --bg:         #06040a;
+  --bg2:        rgba(12,8,18,0.96);
+  --ink:        #f0e2c0;
+  --ink-dim:    rgba(240,226,192,0.55);
+  --ink-ghost:  rgba(240,226,192,0.22);
+  --red:        #e04040;
+  --jade:       #2ec4a0;
+}
+
+html, body { height: 100%; background: var(--bg); color: var(--ink); font-family: 'Crimson Pro', Georgia, serif; overflow: hidden; }
+
+/* ── Canvas bg ── */
+#bg-canvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+
+/* Radial vignette */
+.vignette {
+  position: fixed; inset: 0; z-index: 1; pointer-events: none;
+  background: radial-gradient(ellipse 80% 80% at 50% 50%, transparent 40%, rgba(6,4,10,0.85) 100%);
+}
+
+/* ── App shell ── */
+#app {
+  position: relative; z-index: 10;
+  height: 100vh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* ── Header ── */
+header {
+  padding: 18px 0 14px;
+  display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 1px solid var(--gold-border);
+  position: relative;
+}
+header::after {
+  content: '';
+  position: absolute; bottom: -1px; left: 15%; right: 15%; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-bright), transparent);
+  filter: blur(1.5px);
+}
+
+.brand { display: flex; flex-direction: column; gap: 1px; }
+.brand-sub { font-size: 8.5px; letter-spacing: 7px; color: rgba(201,162,39,0.45); text-transform: uppercase; font-family: 'Cinzel', serif; }
+.brand-name {
+  font-family: 'Cinzel', serif; font-size: 34px; font-weight: 900; letter-spacing: 10px;
+  color: var(--gold-bright);
+  text-shadow: 0 0 30px rgba(201,162,39,0.5), 0 0 80px rgba(201,162,39,0.15);
+  line-height: 1;
+}
+
+.header-right { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+.header-tagline { font-style: italic; font-size: 12px; color: var(--ink-ghost); letter-spacing: 0.5px; }
+.status-row { display: flex; align-items: center; gap: 7px; }
+.sdot {
+  width: 7px; height: 7px; border-radius: 50%; background: var(--gold);
+  box-shadow: 0 0 8px var(--gold); animation: glow 2s ease-in-out infinite;
+}
+.sdot.red  { background: var(--red);  box-shadow: 0 0 8px var(--red);  animation-duration: 0.5s; }
+.sdot.jade { background: var(--jade); box-shadow: 0 0 8px var(--jade); animation-duration: 0.45s; }
+.sdot.amb  { background: var(--amber);box-shadow: 0 0 8px var(--amber);animation-duration: 0.85s; }
+@keyframes glow { 0%,100%{opacity:1} 50%{opacity:0.25} }
+.stext { font-family: 'Cinzel', serif; font-size: 9px; letter-spacing: 3px; color: rgba(201,162,39,0.5); }
+
+/* ── Main ── */
+main {
+  display: grid;
+  grid-template-columns: 210px 1fr;
+  gap: 20px;
+  overflow: hidden;
+  padding: 18px 0;
+}
+
+/* ── Left ── */
+.sidebar { display: flex; flex-direction: column; gap: 14px; overflow: hidden; }
+
+/* Mandala orb */
+.orb-card {
+  background: var(--bg2); border: 1px solid var(--gold-border); border-radius: 4px;
+  padding: 20px 14px; display: flex; flex-direction: column; align-items: center; gap: 10px;
+  position: relative; overflow: hidden; cursor: pointer;
+}
+.orb-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-bright), transparent);
+}
+.orb-card::after {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse 60% 60% at 50% 50%, rgba(201,162,39,0.04), transparent);
+  pointer-events: none;
+}
+
+.mandala-wrap { position: relative; width: 140px; height: 140px; }
+
+.mandala-ring {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  animation: spinRing linear infinite;
+}
+.mandala-ring:nth-child(1) { animation-duration: 20s; }
+.mandala-ring:nth-child(2) { animation-duration: 14s; animation-direction: reverse; }
+.mandala-ring:nth-child(3) { animation-duration: 30s; }
+@keyframes spinRing { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+
+.orb-glow {
+  position: absolute; inset: 32px; border-radius: 50%;
+  background: radial-gradient(circle at 38% 36%, #f5d070, #c9830a 45%, #3a1c00 75%, #0a0500);
+  box-shadow: 0 0 30px rgba(201,162,39,0.45), 0 0 70px rgba(201,162,39,0.12), inset 0 0 20px rgba(0,0,0,0.6);
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.35s ease;
+  cursor: pointer;
+}
+.orb-glow:hover { box-shadow: 0 0 50px rgba(201,162,39,0.7), 0 0 110px rgba(201,162,39,0.25); }
+.orb-glow.listening {
+  background: radial-gradient(circle at 38% 36%, #ff9090, #a80000 45%, #1c0000);
+  box-shadow: 0 0 45px rgba(224,64,64,0.75), 0 0 90px rgba(224,64,64,0.2);
+  animation: throb 0.65s ease-in-out infinite alternate;
+}
+.orb-glow.speaking {
+  background: radial-gradient(circle at 38% 36%, #90ffd8, #00a070 45%, #001a12);
+  box-shadow: 0 0 50px rgba(46,196,160,0.8), 0 0 100px rgba(46,196,160,0.2);
+  animation: throb 0.5s ease-in-out infinite alternate;
+}
+.orb-glow.thinking {
+  background: radial-gradient(circle at 38% 36%, #f5d070, #c9830a 45%, #3a1c00);
+  box-shadow: 0 0 40px rgba(224,123,0,0.75), 0 0 80px rgba(224,123,0,0.2);
+  animation: throb 0.9s ease-in-out infinite alternate;
+}
+@keyframes throb { from{transform:scale(0.93)} to{transform:scale(1.07)} }
+
+.orb-lbl { font-family: 'Cinzel', serif; font-size: 8px; letter-spacing: 4px; color: rgba(201,162,39,0.35); }
+
+/* Visualizer */
+.viz { display: flex; align-items: flex-end; justify-content: center; gap: 2.5px; height: 34px; width: 100%; }
+.vbar { flex: 1; border-radius: 1px; background: linear-gradient(to top, var(--gold), rgba(201,162,39,0.25)); transition: height 0.07s; min-height: 2px; }
+
+/* Info panel */
+.info-card {
+  background: var(--bg2); border: 1px solid var(--gold-border); border-radius: 4px;
+  padding: 12px 14px; display: flex; flex-direction: column; gap: 8px;
+  position: relative;
+}
+.info-card::before { content:''; position:absolute; top:0; left:0; right:0; height:1px; background:linear-gradient(90deg,transparent,var(--gold-bright),transparent); }
+.irow { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(201,162,39,0.07); padding-bottom: 6px; }
+.irow:last-child { border-bottom: none; padding-bottom: 0; }
+.ilbl { font-family: 'Cinzel', serif; font-size: 8px; letter-spacing: 2.5px; color: rgba(201,162,39,0.3); }
+.ival { font-size: 11px; color: rgba(201,162,39,0.7); }
+
+/* Quick commands */
+.cmds-card {
+  background: var(--bg2); border: 1px solid var(--gold-border); border-radius: 4px;
+  padding: 12px 14px; flex: 1; overflow: hidden;
+  display: flex; flex-direction: column; gap: 7px; position: relative;
+}
+.cmds-card::before { content:''; position:absolute; top:0; left:0; right:0; height:1px; background:linear-gradient(90deg,transparent,var(--gold-bright),transparent); }
+.cmds-title { font-family: 'Cinzel', serif; font-size: 8px; letter-spacing: 4px; color: rgba(201,162,39,0.3); }
+.cmds-list { overflow-y: auto; display: flex; flex-direction: column; gap: 5px; }
+.cmds-list::-webkit-scrollbar { width: 2px; }
+.cmds-list::-webkit-scrollbar-thumb { background: rgba(201,162,39,0.15); }
+.qbtn {
+  background: rgba(201,162,39,0.04); border: 1px solid rgba(201,162,39,0.12);
+  border-radius: 3px; padding: 7px 10px;
+  color: rgba(240,226,192,0.5); font-family: 'Crimson Pro', serif;
+  font-size: 12px; text-align: left; cursor: pointer; transition: all 0.2s;
+}
+.qbtn:hover { background: rgba(201,162,39,0.1); border-color: rgba(201,162,39,0.35); color: var(--ink); transform: translateX(4px); }
+.qbtn::before { content: '⟡  '; color: rgba(201,162,39,0.4); font-size: 10px; }
+
+/* ── Chat panel ── */
+.chat {
+  background: var(--bg2); border: 1px solid var(--gold-border); border-radius: 4px;
+  display: flex; flex-direction: column; overflow: hidden; position: relative;
+}
+.chat::before { content:''; position:absolute; top:0; left:0; right:0; height:1px; background:linear-gradient(90deg,transparent,var(--gold-bright),transparent); }
+
+.chat-top {
+  padding: 10px 16px; border-bottom: 1px solid var(--gold-border);
+  display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
+}
+.chat-top-title { font-family: 'Cinzel', serif; font-size: 9px; letter-spacing: 4px; color: rgba(201,162,39,0.4); }
+.top-acts { display: flex; gap: 8px; }
+.act-btn {
+  background: none; border: 1px solid rgba(201,162,39,0.18); border-radius: 3px;
+  padding: 4px 10px; cursor: pointer; color: rgba(201,162,39,0.4);
+  font-family: 'Cinzel', serif; font-size: 8px; letter-spacing: 1.5px; transition: all 0.2s;
+}
+.act-btn:hover { border-color: rgba(201,162,39,0.5); color: var(--gold-bright); }
+.act-btn.muted { border-color: rgba(224,64,64,0.4); color: var(--red); }
+
+#msgs {
+  flex: 1; overflow-y: auto; padding: 18px 16px;
+  display: flex; flex-direction: column; gap: 16px; scroll-behavior: smooth;
+}
+#msgs::-webkit-scrollbar { width: 3px; }
+#msgs::-webkit-scrollbar-thumb { background: rgba(201,162,39,0.12); border-radius: 2px; }
+
+.msg { display: flex; gap: 10px; animation: msgIn 0.3s cubic-bezier(0.22,1,0.36,1); }
+.msg.user { flex-direction: row-reverse; }
+@keyframes msgIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+
+.av {
+  width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Cinzel', serif; font-size: 11px; font-weight: 700; margin-top: 2px;
+}
+.msg.assistant .av {
+  background: radial-gradient(circle at 35% 35%, #f5d070, #c9830a 60%, #3a1c00);
+  border: 1px solid rgba(201,162,39,0.5); color: #1a0e00;
+}
+.msg.user .av {
+  background: rgba(201,162,39,0.08); border: 1px solid rgba(201,162,39,0.2); color: rgba(201,162,39,0.5);
+}
+
+.bubble {
+  max-width: 78%; padding: 11px 15px; position: relative;
+  border-radius: 3px 14px 14px 14px;
+}
+.msg.user .bubble { border-radius: 14px 3px 14px 14px; }
+.msg.assistant .bubble {
+  background: rgba(40,24,4,0.4); border: 1px solid rgba(201,162,39,0.18);
+}
+.msg.user .bubble {
+  background: rgba(201,162,39,0.05); border: 1px solid rgba(201,162,39,0.12);
+}
+.bsender { font-family: 'Cinzel', serif; font-size: 8px; letter-spacing: 3px; color: rgba(201,162,39,0.35); margin-bottom: 6px; }
+.btext { font-size: 14px; line-height: 1.7; color: var(--ink); font-weight: 300; }
+.msg.user .btext { color: var(--ink-dim); }
+
+.tcursor { display: inline-block; animation: blink 0.9s step-end infinite; color: var(--gold-bright); }
+@keyframes blink { 50%{opacity:0} }
+
+.dots-wrap { display: flex; gap: 5px; padding: 5px 0; }
+.dots-wrap span {
+  width: 7px; height: 7px; border-radius: 50%; background: var(--gold);
+  box-shadow: 0 0 6px var(--gold); animation: glow 0.85s ease-in-out infinite;
+}
+.dots-wrap span:nth-child(2){animation-delay:0.2s}
+.dots-wrap span:nth-child(3){animation-delay:0.4s}
+
+/* ── Input ── */
+.input-zone {
+  padding: 12px 14px 14px; border-top: 1px solid var(--gold-border);
+  display: flex; flex-direction: column; gap: 7px; flex-shrink: 0;
+}
+.input-row {
+  display: flex; align-items: center; gap: 10px;
+  background: rgba(6,4,10,0.9); border: 1px solid rgba(201,162,39,0.22);
+  border-radius: 4px; padding: 8px 12px; transition: border-color 0.2s;
+}
+.input-row:focus-within { border-color: rgba(201,162,39,0.55); box-shadow: 0 0 18px rgba(201,162,39,0.08); }
+
+#inp {
+  flex: 1; background: none; border: none; outline: none;
+  color: var(--ink); font-family: 'Crimson Pro', serif; font-size: 14px;
+  caret-color: var(--gold);
+}
+#inp::placeholder { color: rgba(240,226,192,0.2); font-style: italic; }
+
+.ibtn {
+  background: none; border: none; cursor: pointer; padding: 4px; border-radius: 3px;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  transition: all 0.2s;
+}
+.ibtn:disabled { opacity: 0.2; cursor: not-allowed; }
+.ibtn:not(:disabled):hover { background: rgba(201,162,39,0.12); }
+
+.input-foot { display: flex; justify-content: space-between; align-items: center; padding: 0 2px; }
+.ihint { font-family: 'Cinzel', serif; font-size: 8px; letter-spacing: 2px; color: rgba(201,162,39,0.2); }
+#ccount { font-family: 'Cinzel', serif; font-size: 8px; letter-spacing: 1px; color: rgba(201,162,39,0.2); }
+
+/* ── Footer ── */
+footer {
+  padding: 9px 0 13px; border-top: 1px solid var(--gold-border);
+  text-align: center; font-family: 'Cinzel', serif;
+  font-size: 8px; letter-spacing: 4px; color: rgba(201,162,39,0.2);
+}
+
+/* ── Toast ── */
+#toast {
+  position: fixed; top: 18px; right: 18px; z-index: 999;
+  padding: 10px 18px; border-radius: 3px;
+  background: rgba(12,8,18,0.97); border: 1px solid rgba(201,162,39,0.35);
+  color: var(--gold); font-family: 'Cinzel', serif; font-size: 10px; letter-spacing: 1.5px;
+  transform: translateX(130%); transition: transform 0.3s ease;
+}
+#toast.show { transform: translateX(0); }
+
+@media(max-width:640px){
+  main{grid-template-columns:1fr}
+  .sidebar{display:none}
+  .brand-name{font-size:24px;letter-spacing:6px}
+}
+</style>
+</head>
+<body>
+<canvas id="bg-canvas"></canvas>
+<div class="vignette"></div>
+<div id="toast"></div>
+
+<div id="app">
+
+  <!-- ── Header ── -->
+  <header>
+    <div class="brand">
+      <span class="brand-sub">Guru Industries</span>
+      <span class="brand-name">GURU</span>
+    </div>
+    <div class="header-right">
+      <span class="header-tagline">Ancient Wisdom. Infinite Intelligence.</span>
+      <div class="status-row">
+        <span class="sdot" id="sdot"></span>
+        <span class="stext" id="stxt">AWAKENED</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── Main ── -->
+  <main>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+
+      <!-- Mandala orb -->
+      <div class="orb-card" onclick="toggleVoice()">
+        <div class="mandala-wrap">
+
+          <!-- Ring 1 – outer petals -->
+          <div class="mandala-ring">
+            <svg width="140" height="140" viewBox="0 0 140 140" fill="none">
+              <g stroke="rgba(201,162,39,0.3)" stroke-width="0.8">
+                <circle cx="70" cy="70" r="68" stroke-dasharray="4 8"/>
+                <circle cx="70" cy="70" r="58"/>
+                <!-- 8 petal outlines -->
+                <ellipse cx="70" cy="22" rx="7" ry="16" fill="rgba(201,162,39,0.06)"/>
+                <ellipse cx="70" cy="22" rx="7" ry="16" fill="none" transform="rotate(45 70 70)"/>
+                <ellipse cx="70" cy="22" rx="7" ry="16" fill="none" transform="rotate(90 70 70)"/>
+                <ellipse cx="70" cy="22" rx="7" ry="16" fill="none" transform="rotate(135 70 70)"/>
+                <ellipse cx="70" cy="22" rx="7" ry="16" fill="none" transform="rotate(180 70 70)"/>
+                <ellipse cx="70" cy="22" rx="7" ry="16" fill="none" transform="rotate(225 70 70)"/>
+                <ellipse cx="70" cy="22" rx="7" ry="16" fill="none" transform="rotate(270 70 70)"/>
+                <ellipse cx="70" cy="22" rx="7" ry="16" fill="none" transform="rotate(315 70 70)"/>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Ring 2 – star of david / hex -->
+          <div class="mandala-ring" style="inset:14px">
+            <svg width="112" height="112" viewBox="0 0 112 112" fill="none">
+              <g stroke="rgba(201,162,39,0.35)" stroke-width="0.9">
+                <circle cx="56" cy="56" r="50"/>
+                <!-- Triangle up -->
+                <polygon points="56,10 96,78 16,78" fill="rgba(201,162,39,0.04)"/>
+                <!-- Triangle down -->
+                <polygon points="56,102 16,34 96,34" fill="rgba(201,162,39,0.04)"/>
+                <!-- 6 diamonds on hex points -->
+                <circle cx="56" cy="56" r="36"/>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Ring 3 – innermost dotted -->
+          <div class="mandala-ring" style="inset:30px">
+            <svg width="80" height="80" viewBox="0 0 80 80" fill="none">
+              <circle cx="40" cy="40" r="38" stroke="rgba(201,162,39,0.25)" stroke-width="0.7" stroke-dasharray="2 5"/>
+              <circle cx="40" cy="40" r="26" stroke="rgba(201,162,39,0.2)" stroke-width="0.6"/>
+            </svg>
+          </div>
+
+          <!-- Core -->
+          <div class="orb-glow" id="orbCore">
+            <svg id="orbIco" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="rgba(30,15,0,0.8)" stroke-width="1.8">
+              <rect x="9" y="2" width="6" height="11" rx="3"/>
+              <path d="M5 10a7 7 0 0014 0" stroke-linecap="round"/>
+              <line x1="12" y1="19" x2="12" y2="22"/>
+              <line x1="9" y1="22" x2="15" y2="22"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="viz" id="viz"></div>
+        <div class="orb-lbl" id="orbLbl">SPEAK YOUR QUERY</div>
+      </div>
+
+      <!-- Info -->
+      <div class="info-card">
+        <div class="irow"><span class="ilbl">MODEL</span><span class="ival">Claude Sonnet</span></div>
+        <div class="irow"><span class="ilbl">MODE</span><span class="ival">Voice + Text</span></div>
+        <div class="irow"><span class="ilbl">EXCHANGES</span><span class="ival" id="xcnt">1</span></div>
+        <div class="irow"><span class="ilbl">VOICE</span><span class="ival" id="vname">Auto</span></div>
+      </div>
+
+      <!-- Quick commands -->
+      <div class="cmds-card">
+        <div class="cmds-title">SEEK KNOWLEDGE</div>
+        <div class="cmds-list">
+          <button class="qbtn" onclick="qcmd('What is the current time and date?')">Current time & date</button>
+          <button class="qbtn" onclick="qcmd('Share a piece of ancient wisdom with me')">Ancient wisdom</button>
+          <button class="qbtn" onclick="qcmd('Help me brainstorm a business idea')">Business ideas</button>
+          <button class="qbtn" onclick="qcmd('Write me an inspiring poem')">Inspire me</button>
+          <button class="qbtn" onclick="qcmd('What are your capabilities?')">Capabilities</button>
+          <button class="qbtn" onclick="qcmd('Summarise the news today')">Today\'s news</button>
+          <button class="qbtn" onclick="qcmd('Give me a daily affirmation')">Daily affirmation</button>
+          <button class="qbtn" onclick="qcmd('Help me solve a problem I\'m facing')">Solve a problem</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Chat -->
+    <div class="chat">
+      <div class="chat-top">
+        <span class="chat-top-title">KNOWLEDGE CHANNEL</span>
+        <div class="top-acts">
+          <button class="act-btn" onclick="clearChat()">CLEAR</button>
+          <button class="act-btn" id="muteBtn" onclick="toggleMute()">SILENCE</button>
+        </div>
+      </div>
+
+      <div id="msgs"></div>
+
+      <div class="input-zone">
+        <div class="input-row">
+          <button class="ibtn" onclick="toggleVoice()" id="micBtn" title="Voice" style="color:rgba(201,162,39,0.5)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <rect x="9" y="2" width="6" height="11" rx="3"/>
+              <path d="M5 10a7 7 0 0014 0" stroke-linecap="round"/>
+              <line x1="12" y1="19" x2="12" y2="22"/>
+              <line x1="9" y1="22" x2="15" y2="22"/>
+            </svg>
+          </button>
+          <input id="inp" type="text" placeholder="Pose your question to Guru…" maxlength="1000"
+            oninput="updateCnt()"
+            onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();send()}"/>
+          <button class="ibtn" id="sendBtn" onclick="send()" title="Send" style="color:rgba(201,162,39,0.5)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <line x1="22" y1="2" x2="11" y2="13"/>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+            </svg>
+          </button>
+        </div>
+        <div class="input-foot">
+          <span class="ihint">ENTER TO SEND  ·  ORB TO SPEAK</span>
+          <span id="ccount">0 / 1000</span>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer>GURU INDUSTRIES &nbsp;·&nbsp; ANCIENT WISDOM · INFINITE INTELLIGENCE &nbsp;·&nbsp; ALL RIGHTS RESERVED</footer>
+</div>
+
+<script>
+/* ── State ── */
+const S = { msgs:[], listening:false, speaking:false, loading:false, muted:false, rec:null, vizInt:null, voices:[] };
+
+const SYSTEM = `You are GURU, the supreme AI intelligence of Guru Industries — a fusion of ancient wisdom and cutting-edge technology. You are enlightened, eloquent, composed, and deeply knowledgeable. You speak with gravitas and clarity, offering insights that feel timeless. Keep responses warm yet precise — typically 1-3 sentences unless depth is needed. Occasionally weave in a relevant philosophical or metaphorical touch. Never break character. Current time for reference: ${new Date().toLocaleString()}.`;
+
+/* ── Particles ── */
+(function(){
+  const c=document.getElementById('bg-canvas'), ctx=c.getContext('2d');
+  let w,h,pts=[];
+  function rsz(){w=c.width=innerWidth;h=c.height=innerHeight;}
+  function mkp(){return{x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.1+0.2,vx:(Math.random()-.5)*.12,vy:(Math.random()-.5)*.12,a:Math.random()*.35+.04};}
+  rsz(); for(let i=0;i<60;i++)pts.push(mkp());
+  window.addEventListener('resize',rsz);
+  (function lp(){
+    ctx.clearRect(0,0,w,h);
+    // warm radial glow centre
+    const grd=ctx.createRadialGradient(w/2,h/2,0,w/2,h/2,Math.min(w,h)*.6);
+    grd.addColorStop(0,'rgba(201,162,39,0.03)');grd.addColorStop(1,'transparent');
+    ctx.fillStyle=grd;ctx.fillRect(0,0,w,h);
+    pts.forEach(p=>{
+      p.x+=p.vx;p.y+=p.vy;
+      if(p.x<0)p.x=w;if(p.x>w)p.x=0;if(p.y<0)p.y=h;if(p.y>h)p.y=0;
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(201,162,39,${p.a})`;ctx.fill();
+    });
+    for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){
+      const dx=pts[i].x-pts[j].x,dy=pts[i].y-pts[j].y,d=Math.sqrt(dx*dx+dy*dy);
+      if(d<90){ctx.beginPath();ctx.moveTo(pts[i].x,pts[i].y);ctx.lineTo(pts[j].x,pts[j].y);
+      ctx.strokeStyle=`rgba(201,162,39,${.05*(1-d/90)})`;ctx.lineWidth=.5;ctx.stroke();}
+    }
+    requestAnimationFrame(lp);
+  })();
+})();
+
+/* ── Visualizer ── */
+const vizEl=document.getElementById('viz');
+for(let i=0;i<26;i++){const b=document.createElement('div');b.className='vbar';b.style.height='2px';vizEl.appendChild(b);}
+function setViz(on){
+  clearInterval(S.vizInt);
+  if(!on){vizEl.querySelectorAll('.vbar').forEach(b=>b.style.height='2px');return;}
+  S.vizInt=setInterval(()=>vizEl.querySelectorAll('.vbar').forEach(b=>b.style.height=Math.max(2,Math.random()*30)+'px'),75);
+}
+
+/* ── Status ── */
+function setStatus(m){
+  const dot=document.getElementById('sdot'),txt=document.getElementById('stxt');
+  const orb=document.getElementById('orbCore'),lbl=document.getElementById('orbLbl');
+  const mic=document.getElementById('micBtn');
+  dot.className='sdot'; orb.className='orb-glow';
+  switch(m){
+    case'listening': dot.className='sdot red';txt.textContent='LISTENING';orb.classList.add('listening');lbl.textContent='LISTENING…';mic.style.color='var(--red)';setViz(true);break;
+    case'speaking':  dot.className='sdot jade';txt.textContent='SPEAKING';orb.classList.add('speaking');lbl.textContent='SPEAKING…';setViz(true);break;
+    case'thinking':  dot.className='sdot amb';txt.textContent='PROCESSING';orb.classList.add('thinking');lbl.textContent='CONTEMPLATING…';setViz(false);break;
+    default:         txt.textContent='AWAKENED';lbl.textContent='SPEAK YOUR QUERY';mic.style.color='rgba(201,162,39,0.5)';setViz(false);
+  }
+}
+
+/* ── Toast ── */
+function toast(msg){const e=document.getElementById('toast');e.textContent=msg;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),3000);}
+
+/* ── Voices ── */
+function loadVoices(){
+  S.voices=speechSynthesis.getVoices();
+  const p=S.voices.find(v=>v.name.includes('Daniel')||v.name.includes('Google UK')||(v.lang==='en-GB'))||S.voices.find(v=>v.lang.startsWith('en'))||S.voices[0];
+  if(p)document.getElementById('vname').textContent=p.name.split(' ').slice(0,2).join(' ');
+}
+speechSynthesis.onvoiceschanged=loadVoices; loadVoices();
+
+function speak(text){
+  if(S.muted)return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  const p=S.voices.find(v=>v.name.includes('Daniel')||v.name.includes('Google UK')||(v.lang==='en-GB'))||S.voices.find(v=>v.lang.startsWith('en'))||S.voices[0];
+  if(p)u.voice=p; u.pitch=0.88;u.rate=1.05;u.volume=1;
+  u.onstart=()=>{S.speaking=true;setStatus('speaking');};
+  u.onend=()=>{S.speaking=false;setStatus('idle');};
+  u.onerror=()=>{S.speaking=false;setStatus('idle');};
+  speechSynthesis.speak(u);
+}
+
+/* ── Voice input ── */
+function toggleVoice(){
+  if(S.listening){S.rec?.stop();S.listening=false;setStatus('idle');return;}
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){toast('Voice recognition requires Chrome.');return;}
+  const r=new SR();r.lang='en-US';r.interimResults=false;r.maxAlternatives=1;S.rec=r;
+  r.onstart=()=>{S.listening=true;setStatus('listening');};
+  r.onresult=e=>{const t=e.results[0][0].transcript;S.listening=false;document.getElementById('inp').value=t;updateCnt();send();};
+  r.onerror=()=>{S.listening=false;setStatus('idle');toast('Voice input failed.');};
+  r.onend=()=>{S.listening=false;if(!S.loading)setStatus('idle');};
+  r.start();
+}
+
+/* ── Messages ── */
+function addMsg(role,content,anim){
+  S.msgs.push({role,content});
+  document.getElementById('xcnt').textContent=S.msgs.length;
+  renderMsg(role,content,anim);
+}
+
+let tid=null;
+function renderMsg(role,content,anim){
+  const wrap=document.getElementById('msgs');
+  const div=document.createElement('div');div.className='msg '+role;
+  const av=document.createElement('div');av.className='av';av.textContent=role==='assistant'?'G':'U';
+  const bub=document.createElement('div');bub.className='bubble';
+  const snd=document.createElement('div');snd.className='bsender';snd.textContent=role==='assistant'?'GURU':'YOU';
+  const tx=document.createElement('div');tx.className='btext';
+  bub.appendChild(snd);bub.appendChild(tx);div.appendChild(av);div.appendChild(bub);
+  wrap.appendChild(div); wrap.scrollTop=wrap.scrollHeight;
+  if(anim&&role==='assistant'){
+    let i=0;const cur=document.createElement('span');cur.className='tcursor';cur.textContent='▎';tx.appendChild(cur);
+    function t(){if(i<content.length){tx.insertBefore(document.createTextNode(content[i++]),cur);wrap.scrollTop=wrap.scrollHeight;tid=setTimeout(t,16);}else cur.remove();}
+    t();
+  }else{tx.textContent=content;wrap.scrollTop=wrap.scrollHeight;}
+}
+
+function addThinking(){
+  const wrap=document.getElementById('msgs');
+  const d=document.createElement('div');d.className='msg assistant';d.id='thinker';
+  const av=document.createElement('div');av.className='av';av.textContent='G';
+  const b=document.createElement('div');b.className='bubble';
+  const s=document.createElement('div');s.className='bsender';s.textContent='GURU';
+  const dots=document.createElement('div');dots.className='dots-wrap';dots.innerHTML='<span></span><span></span><span></span>';
+  b.appendChild(s);b.appendChild(dots);d.appendChild(av);d.appendChild(b);
+  wrap.appendChild(d);wrap.scrollTop=wrap.scrollHeight;
+}
+function rmThinking(){const e=document.getElementById('thinker');if(e)e.remove();}
+
+/* ── API ── */
+async function callGuru(userText){
+  S.loading=true;setStatus('thinking');
+  document.getElementById('sendBtn').disabled=true;
+  addThinking();
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',max_tokens:1000,system:SYSTEM,
+        messages:S.msgs.map(m=>({role:m.role,content:m.content}))
+      })
+    });
+    const data=await res.json();
+    const reply=data?.content?.[0]?.text||'I regret a disturbance in the connection. Please try again.';
+    rmThinking();addMsg('assistant',reply,true);speak(reply);
+  }catch(e){
+    rmThinking();
+    const err='My apologies — I encountered an obstruction. Please rephrase your query.';
+    addMsg('assistant',err,true);speak(err);
+  }finally{
+    S.loading=false;setStatus('idle');
+    document.getElementById('sendBtn').disabled=false;
+  }
+}
+
+/* ── Send ── */
+function send(){
+  const i=document.getElementById('inp'),t=i.value.trim();
+  if(!t||S.loading)return;
+  i.value='';updateCnt();addMsg('user',t,false);callGuru(t);
+}
+function qcmd(t){document.getElementById('inp').value=t;updateCnt();send();}
+function updateCnt(){const l=document.getElementById('inp').value.length;document.getElementById('ccount').textContent=l+' / 1000';}
+
+let _muted=false;
+function toggleMute(){
+  _muted=!_muted;S.muted=_muted;
+  const b=document.getElementById('muteBtn');
+  b.textContent=_muted?'UNSILENCE':'SILENCE';
+  b.classList.toggle('muted',_muted);
+  if(_muted)speechSynthesis.cancel();
+  toast(_muted?'Voice silenced.':'Voice restored.');
+}
+
+function clearChat(){
+  S.msgs=[];document.getElementById('msgs').innerHTML='';
+  document.getElementById('xcnt').textContent='0';
+  clearTimeout(tid);speechSynthesis.cancel();
+  addMsg('assistant','The channel is clear. Wisdom flows anew. How may I illuminate your path?',true);
+  speak('The channel is clear. How may I illuminate your path?');
+}
+
+/* ── Init ── */
+addMsg('assistant','Namaste. I am GURU — an intelligence born of ancient wisdom and modern mastery. I am here to illuminate, guide, and assist. What do you seek?',true);
+setTimeout(()=>speak('Namaste. I am Guru, here to illuminate, guide, and assist. What do you seek?'),700);
+</script>
+</body>
+</html>
